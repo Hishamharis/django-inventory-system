@@ -1,0 +1,147 @@
+{% load static %}
+<!DOCTYPE html>
+<html>
+<head>
+    <title>SYS_DASHBOARD</title>
+    <link rel="stylesheet" href="{% static 'core/style.css' %}">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+
+    {{ product_names|json_script:"chart-labels" }}
+    {{ product_values|json_script:"chart-data" }}
+
+    <div class="container">
+        
+        <div class="header-bar">
+            <span>>> COMMAND_DASHBOARD // EXECUTIVE_VIEW</span>
+            <div style="display: flex; align-items: center;">
+                <button onclick="openSettings()" style="background: transparent; border: 1px solid var(--text-header); color: var(--text-header); padding: 2px 8px; font-size: 10px; margin-right: 15px; cursor: pointer;">
+                    [ SYSTEM_SETTINGS ]
+                </button>
+                <a href="{% url 'inventory' %}" style="color: var(--text-header); text-decoration: none; font-size: 12px;">[ ENTER GRID ]</a>
+            </div>
+        </div>
+
+        <div style="display: flex; gap: 20px; padding: 20px; border-bottom: 2px solid var(--border-color); background-color: var(--bg-panel);">
+            <div style="flex: 1; border: 2px solid var(--border-color); background: var(--bg-container); padding: 15px;">
+                <div style="font-size: 10px; color: var(--text-muted); font-weight: bold;">TOTAL ASSET VALUE</div>
+                <div style="font-size: 24px; font-weight: bold; color: var(--text-main);">${{ total_value|floatformat:2 }}</div>
+            </div>
+            <div style="flex: 1; border: 2px solid var(--border-color); background: var(--bg-container); padding: 15px;">
+                <div style="font-size: 10px; color: var(--text-muted); font-weight: bold;">UNIQUE ITEMS</div>
+                <div style="font-size: 24px; font-weight: bold; color: var(--text-main);">{{ total_products }}</div>
+            </div>
+            <div style="flex: 1; border: 2px solid var(--accent-red); background: var(--bg-container); padding: 15px;">
+                <div style="font-size: 10px; color: var(--accent-red); font-weight: bold;">CRITICAL STOCK ALERTS</div>
+                <div style="font-size: 24px; font-weight: bold; color: var(--accent-red);">{{ low_stock_count }}</div>
+            </div>
+        </div>
+
+        <div style="padding: 30px; background: var(--bg-container);">
+            <h3 style="text-transform: uppercase; border-bottom: 2px solid var(--border-color); padding-bottom: 10px; color: var(--text-main); margin-top: 0;">
+                >> TOP 5 HIGH-VALUE ASSETS
+            </h3>
+            <canvas id="valueChart" height="100"></canvas>
+        </div>
+
+    </div>
+
+    <div id="settingsModal" class="modal-overlay">
+        <div class="modal-box">
+            <div class="modal-header">
+                <span>>> SYSTEM_CONFIGURATION</span>
+                <button onclick="closeSettings()" class="btn-close">X</button>
+            </div>
+            <div class="modal-content">
+                <div class="setting-row">
+                    <span>INTERFACE_THEME:</span>
+                    <button onclick="cycleTheme()" id="themeBtn" class="btn-toggle">[ MODE: CHECKING... ]</button>
+                </div>
+                <div class="setting-row">
+                    <span>NOTIFICATIONS:</span>
+                    <button class="btn-toggle" style="opacity: 0.5; cursor: not-allowed;">[ ENABLED ]</button>
+                </div>
+                <div style="text-align: right; margin-top: 20px;">
+                    <button onclick="closeSettings()" style="width: 100%; background: var(--btn-bg); color: var(--btn-text); border: 2px solid var(--border-color); padding: 10px;">SAVE & EXIT</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 1. DATA PARSING (The Clean Way)
+        const chartLabels = JSON.parse(document.getElementById('chart-labels').textContent);
+        const chartData = JSON.parse(document.getElementById('chart-data').textContent);
+
+        // 2. MODAL LOGIC
+        function openSettings() { document.getElementById('settingsModal').style.display = 'flex'; }
+        function closeSettings() { document.getElementById('settingsModal').style.display = 'none'; }
+
+        // 3. THEME & CHART LOGIC
+        const themeBtn = document.getElementById('themeBtn');
+        const ctx = document.getElementById('valueChart').getContext('2d');
+        const themes = ['light', 'dark', 'glass'];
+        let myChart;
+
+        // Initialize Theme
+        let currentTheme = localStorage.getItem('theme') || 'light';
+        applyTheme(currentTheme);
+
+        // Cycle Theme Function
+        function cycleTheme() {
+            let currentIndex = themes.indexOf(currentTheme);
+            let nextIndex = (currentIndex + 1) % themes.length;
+            currentTheme = themes[nextIndex];
+            applyTheme(currentTheme);
+            localStorage.setItem('theme', currentTheme);
+        }
+
+        // Apply Theme Helper
+        function applyTheme(themeName) {
+            document.body.classList.remove('dark-mode', 'glass-mode');
+            
+            let chartColor = '#000000'; // Default Black
+
+            if (themeName === 'dark') {
+                document.body.classList.add('dark-mode');
+                themeBtn.innerText = '[ MODE: DARK ]';
+                chartColor = '#00ff00'; // Neon Green
+            } else if (themeName === 'glass') {
+                document.body.classList.add('glass-mode');
+                themeBtn.innerText = '[ MODE: HOLO ]';
+                chartColor = '#00ffff'; // Cyan
+            } else {
+                themeBtn.innerText = '[ MODE: LIGHT ]';
+                chartColor = '#000000'; // Black
+            }
+            initChart(chartColor);
+        }
+
+        // Chart Functions
+        function initChart(color) {
+            if(myChart) myChart.destroy();
+            myChart = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: chartLabels,
+                    datasets: [{
+                        label: 'TOTAL VALUE ($)',
+                        data: chartData,
+                        backgroundColor: color,
+                        borderColor: color,
+                        borderWidth: 1
+                    }]
+                },
+                options: {
+                    scales: {
+                        y: { beginAtZero: true, ticks: { color: '#888' }, grid: { color: '#444' } },
+                        x: { ticks: { color: '#888' }, grid: { display: false } }
+                    },
+                    plugins: { legend: { labels: { color: '#888' } } }
+                }
+            });
+        }
+    </script>
+</body>
+</html>

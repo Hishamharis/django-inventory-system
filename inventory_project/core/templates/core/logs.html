@@ -1,0 +1,125 @@
+{% load static %}
+<!DOCTYPE html>
+<html>
+<head>
+    <title>SYS_AUDIT_LOGS</title>
+    <link rel="stylesheet" href="{% static 'core/style.css' %}">
+</head>
+<body>
+
+    <div class="container">
+        <div class="header-bar">
+            <div>
+                <span>>> SECURITY_LOGS</span>
+                <span style="font-size: 10px; margin-left: 10px; color: var(--text-muted);">// LIVE FEED</span>
+            </div>
+            <div style="display: flex; align-items: center;">
+                <button onclick="openSettings()" style="background: transparent; border: 1px solid var(--text-header); color: var(--text-header); padding: 2px 8px; font-size: 10px; margin-right: 15px; cursor: pointer;">
+                    [ SYSTEM_SETTINGS ]
+                </button>
+                <a href="{% url 'export_logs' %}" style="color: var(--accent-green); font-size: 11px; margin-right: 15px;">[⬇ CSV EXPORT]</a>
+                <a href="{% url 'inventory' %}" style="color: var(--text-header); font-size: 11px;">[EXIT TO GRID]</a>
+            </div>
+        </div>
+
+        <div style="padding: 0;">
+            <table style="border: none;">
+                <thead>
+                    <tr>
+                        <th style="border-right: 1px solid var(--border-color);">
+                            <a href="?sort={% if current_sort == '-timestamp' %}timestamp{% else %}-timestamp{% endif %}" style="color: inherit;">
+                                TIMESTAMP {% if current_sort == '-timestamp' %}▼{% elif current_sort == 'timestamp' %}▲{% endif %}
+                            </a>
+                        </th>
+                        <th><a href="?sort=user" style="color: inherit;">USER</a></th>
+                        <th><a href="?sort=action" style="color: inherit;">TYPE</a></th>
+                        <th style="border-right: none;"><a href="?sort=details" style="color: inherit;">DETAILS</a></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for log in logs %}
+                    <tr>
+                        <td style="color: var(--text-muted); width: 200px;">{{ log.timestamp|date:"Y-m-d h:i A" }}</td>
+                        <td style="font-weight: bold; width: 150px;">{{ log.user.username|upper }}</td>
+                        <td style="width: 120px;">
+                            {% if log.action == 'DELETED' %}
+                                <span class="badge" style="background-color: var(--accent-red);">DELETED</span>
+                            {% elif log.action == 'CREATED' %}
+                                <span class="badge" style="background-color: var(--accent-cyan);">CREATED</span>
+                            {% elif log.action == 'RESTOCK' %}
+                                <span class="badge" style="background-color: var(--accent-yellow);">RESTOCK</span>
+                            {% elif log.action == 'EDITED' %}
+                                <span class="badge" style="background-color: #ffaa00;">EDITED</span>
+                            {% else %}
+                                <span class="badge" style="background-color: #ccc;">{{ log.action }}</span>
+                            {% endif %}
+                        </td>
+                        <td style="border-right: none;">{{ log.details }}</td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="4" style="text-align:center; padding: 40px; color: var(--text-muted); font-size: 18px; border-right: none;">
+                            [ NO LOGS FOUND ]
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div id="settingsModal" class="modal-overlay">
+        <div class="modal-box">
+            <div class="modal-header">
+                <span>>> SYSTEM_CONFIGURATION</span>
+                <button onclick="closeSettings()" class="btn-close">X</button>
+            </div>
+            <div class="modal-content">
+                <div class="setting-row">
+                    <span>INTERFACE_THEME:</span>
+                    <button onclick="cycleTheme()" id="themeBtn" class="btn-toggle">[ MODE: CHECKING... ]</button>
+                </div>
+                <div class="setting-row">
+                    <span>NOTIFICATIONS:</span>
+                    <button class="btn-toggle" style="opacity: 0.5; cursor: not-allowed;">[ ENABLED ]</button>
+                </div>
+                <div style="text-align: right; margin-top: 20px;">
+                    <button onclick="closeSettings()" style="width: 100%; background: var(--btn-bg); color: var(--btn-text); border: 2px solid var(--border-color); padding: 10px;">SAVE & EXIT</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function openSettings() { document.getElementById('settingsModal').style.display = 'flex'; }
+        function closeSettings() { document.getElementById('settingsModal').style.display = 'none'; }
+        
+        const themeBtn = document.getElementById('themeBtn');
+        const themes = ['light', 'dark', 'glass'];
+        
+        let currentTheme = localStorage.getItem('theme') || 'light';
+        applyTheme(currentTheme);
+
+        function cycleTheme() {
+            let currentIndex = themes.indexOf(currentTheme);
+            let nextIndex = (currentIndex + 1) % themes.length;
+            currentTheme = themes[nextIndex];
+            applyTheme(currentTheme);
+            localStorage.setItem('theme', currentTheme);
+        }
+
+        function applyTheme(themeName) {
+            document.body.classList.remove('dark-mode', 'glass-mode');
+            if (themeName === 'dark') {
+                document.body.classList.add('dark-mode');
+                themeBtn.innerText = '[ MODE: DARK ]';
+            } else if (themeName === 'glass') {
+                document.body.classList.add('glass-mode');
+                themeBtn.innerText = '[ MODE: HOLO ]';
+            } else {
+                themeBtn.innerText = '[ MODE: LIGHT ]';
+            }
+        }
+    </script>
+</body>
+</html>

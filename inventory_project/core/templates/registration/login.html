@@ -1,0 +1,95 @@
+{% load static %}
+<!DOCTYPE html>
+<html>
+<head>
+    <title>SECURE_ACCESS</title>
+    <link rel="stylesheet" href="{% static 'core/style.css' %}">
+</head>
+<body style="display: flex; align-items: center; justify-content: center; height: 100vh; padding: 0;">
+
+    <div class="container" style="width: 400px; padding: 0;">
+        
+        <div class="header-bar" style="justify-content: center;">
+            ⚠️ SECURITY CHECKPOINT
+        </div>
+
+        <div class="form-panel" style="padding: 30px; background-color: var(--bg-container);">
+            <p style="text-align: center; font-size: 12px; margin-bottom: 20px; color: var(--text-muted);">
+                AUTHORIZED PERSONNEL ONLY.<br>
+                ALL ATTEMPTS ARE LOGGED.
+            </p>
+
+            <form method="post">
+                {% csrf_token %}
+                
+                <label>OPERATOR_ID (USERNAME)</label>
+                <input type="text" name="username" autofocus required>
+
+                <label>ACCESS_KEY (PASSWORD)</label>
+                <input type="password" name="password" required>
+
+                <br><br>
+                <button type="submit" class="btn-main">
+                    >> AUTHENTICATE <<
+                </button>
+            </form>
+            
+            <div style="text-align:center; margin-top: 20px;">
+                 <button onclick="openSettings()" style="background:transparent; border:none; font-size:10px; color:var(--text-muted); cursor:pointer;">[ CONFIGURE SYSTEM ]</button>
+            </div>
+        </div>
+
+    </div>
+
+    <div id="settingsModal" class="modal-overlay">
+        <div class="modal-box">
+            <div class="modal-header">
+                <span>>> SYSTEM_CONFIGURATION</span>
+                <button onclick="closeSettings()" class="btn-close">X</button>
+            </div>
+            <div class="modal-content">
+                <div class="setting-row">
+                    <span>INTERFACE_THEME:</span>
+                    <button onclick="cycleTheme()" id="themeBtn" class="btn-toggle">[ MODE: CHECKING... ]</button>
+                </div>
+                <div style="text-align: right; margin-top: 20px;">
+                    <button onclick="closeSettings()" style="width: 100%; background: var(--btn-bg); color: var(--btn-text); border: 2px solid var(--border-color); padding: 10px;">SAVE & EXIT</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function openSettings() { document.getElementById('settingsModal').style.display = 'flex'; }
+        function closeSettings() { document.getElementById('settingsModal').style.display = 'none'; }
+        
+        const themeBtn = document.getElementById('themeBtn');
+        const themes = ['light', 'dark', 'glass'];
+        
+        let currentTheme = localStorage.getItem('theme') || 'light';
+        applyTheme(currentTheme);
+
+        function cycleTheme() {
+            let currentIndex = themes.indexOf(currentTheme);
+            let nextIndex = (currentIndex + 1) % themes.length;
+            currentTheme = themes[nextIndex];
+            applyTheme(currentTheme);
+            localStorage.setItem('theme', currentTheme);
+        }
+
+        function applyTheme(themeName) {
+            document.body.classList.remove('dark-mode', 'glass-mode');
+            if (themeName === 'dark') {
+                document.body.classList.add('dark-mode');
+                themeBtn.innerText = '[ MODE: DARK ]';
+            } else if (themeName === 'glass') {
+                document.body.classList.add('glass-mode');
+                themeBtn.innerText = '[ MODE: HOLO ]';
+            } else {
+                themeBtn.innerText = '[ MODE: LIGHT ]';
+            }
+        }
+    </script>
+
+</body>
+</html>

@@ -1,0 +1,55 @@
+{% load static %}
+<!DOCTYPE html>
+<html>
+<head>
+    <title>SYS_EDIT_MODE</title>
+    <link rel="stylesheet" href="{% static 'core/style.css' %}">
+</head>
+<body style="display: flex; align-items: center; justify-content: center; height: 100vh; padding: 0;">
+
+    <div class="container" style="width: 500px; margin: 0;">
+        
+        <div class="header-bar">
+            <span>MODE: EDIT // ASSET_ID: #{{ product.id }}</span>
+        </div>
+
+        <div class="form-panel" style="border-bottom: none;">
+            <form method="POST">
+                {% csrf_token %}
+                
+                <label>ITEM_DESIGNATION</label>
+                <input type="text" name="name" value="{{ product.name }}" required>
+
+                <label>NOTES / DESCRIPTION</label>
+                <input type="text" name="description" value="{{ product.description|default:'' }}" placeholder="ENTER DETAILS...">
+
+                <div style="display: flex; gap: 10px;">
+                    <div style="flex: 1;">
+                        <label>QTY</label>
+                        <input type="number" name="quantity" value="{{ product.quantity }}" required>
+                    </div>
+                    <div style="flex: 1;">
+                        <label>COST ($)</label>
+                        <input type="number" step="0.01" name="price" value="{{ product.price }}" required>
+                    </div>
+                </div>
+
+                <br>
+                <button type="submit" class="btn-main" style="width: 100%; margin-top: 10px;">
+                    >> CONFIRM MODIFICATION <<
+                </button>
+                
+                <a href="{% url 'inventory' %}" style="display: block; text-align: center; color: var(--text-muted); margin-top: 15px; font-size: 11px;">
+                    [ABORT / RETURN]
+                </a>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        if (localStorage.getItem('theme') === 'dark') document.body.classList.add('dark-mode');
+        if (localStorage.getItem('theme') === 'glass') document.body.classList.add('glass-mode');
+    </script>
+
+</body>
+</html>

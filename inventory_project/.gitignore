@@ -1,0 +1,16 @@
+# Django internals
+*.log
+*.pot
+*.pyc
+__pycache__/
+db.sqlite3
+media/
+
+# Virtual Environment (Very Important)
+venv/
+env/
+myenv/
+
+# OS generated files
+.DS_Store
+Thumbs.db

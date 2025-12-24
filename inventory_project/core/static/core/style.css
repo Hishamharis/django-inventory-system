@@ -1,0 +1,306 @@
+/* core/static/core/style.css */
+
+/* --- 1. THEME VARIABLES --- */
+
+/* DEFAULT: INDUSTRIAL LIGHT */
+:root {
+    --bg-body: #d4d4d4;
+    --bg-container: #ffffff;
+    --bg-header: #000000;
+    --bg-panel: #f0f0f0;
+    --bg-input: #ffffff;
+    
+    --text-main: #000000;
+    --text-header: #ffffff;
+    --text-muted: #555555;
+    
+    --border-color: #000000;
+    --row-alt: #f9f9f9;
+    
+    --btn-bg: #000000;
+    --btn-text: #ffffff;
+    
+    --accent-green: #009900;
+    --accent-red: #cc0000;
+    --accent-cyan: #009999;
+    --accent-yellow: #e6e600;
+    
+    --glass-blur: none;
+    --box-shadow: none;
+}
+
+/* DARK MODE: MATRIX SECURITY */
+body.dark-mode {
+    --bg-body: #121212;
+    --bg-container: #1e1e1e;
+    --bg-header: #000000;
+    --bg-panel: #252525;
+    --bg-input: #333333;
+    
+    --text-main: #ffffff;
+    --text-header: #00ff00;
+    --text-muted: #aaaaaa;
+    
+    --border-color: #444444;
+    --row-alt: #252525;
+    
+    --btn-bg: #444444;
+    --btn-text: #ffffff;
+    
+    --accent-green: #00ff00;
+    --accent-red: #ff3333;
+    --accent-cyan: #00ffff;
+    --accent-yellow: #ffff00;
+    
+    --glass-blur: none;
+    --box-shadow: none;
+}
+
+/* ANIMATION FOR GLASS MODE */
+@keyframes scanline {
+    0% { background-position: 0% 50%; }
+    50% { background-position: 100% 50%; }
+    100% { background-position: 0% 50%; }
+}
+
+/* GLASS MODE: HOLOGRAPHIC */
+body.glass-mode {
+    --bg-body: linear-gradient(270deg, #0f0c29, #302b63, #24243e);
+    
+    --bg-container: rgba(255, 255, 255, 0.03); 
+    --bg-header: rgba(0, 0, 0, 0.4);
+    --bg-panel: rgba(255, 255, 255, 0.05);
+    --bg-input: rgba(0, 0, 0, 0.3);
+    
+    --text-main: #e0f7fa;
+    --text-header: #00ffff;
+    --text-muted: #80deea;
+    
+    --border-color: rgba(0, 255, 255, 0.3);
+    --row-alt: rgba(0, 255, 255, 0.05);
+    
+    --btn-bg: rgba(0, 255, 255, 0.1);
+    --btn-text: #00ffff;
+    
+    --accent-green: #00ff9d;
+    --accent-red: #ff0055;
+    --accent-cyan: #00ffff;
+    --accent-yellow: #f1c40f;
+    
+    --glass-blur: blur(12px);
+    --box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
+
+    /* Animation Logic */
+    background-size: 400% 400%;
+    animation: scanline 15s ease infinite;
+}
+
+/* --- 2. GLOBAL STYLES --- */
+* { box-sizing: border-box; }
+
+body {
+    font-family: 'Courier New', Courier, monospace;
+    background: var(--bg-body);
+    background-attachment: fixed;
+    color: var(--text-main);
+    margin: 0; padding: 20px; font-size: 14px;
+    min-height: 100vh;
+    transition: color 0.3s;
+}
+
+/* CONTAINER (Modified for Integrated Bulk Bar) */
+.container {
+    background-color: var(--bg-container);
+    border: 2px solid var(--border-color);
+    max-width: 1200px; margin: 0 auto;
+    
+    /* These two lines trap the bulk bar inside the box */
+    position: relative; 
+    overflow: hidden;
+    
+    backdrop-filter: var(--glass-blur);
+    -webkit-backdrop-filter: var(--glass-blur);
+    box-shadow: var(--box-shadow);
+}
+
+.header-bar {
+    background-color: var(--bg-header);
+    color: var(--text-header);
+    padding: 10px; text-transform: uppercase; font-weight: bold;
+    letter-spacing: 1px;
+    border-bottom: 2px solid var(--border-color);
+    display: flex; justify-content: space-between; align-items: center;
+}
+
+/* FORMS */
+.form-panel {
+    padding: 15px;
+    border-bottom: 2px solid var(--border-color);
+    background-color: var(--bg-panel);
+}
+
+label { display: block; font-weight: bold; text-transform: uppercase; margin-bottom: 4px; font-size: 12px; }
+
+input[type="text"], input[type="number"], input[type="password"] {
+    width: 100%; padding: 6px; margin-bottom: 12px;
+    border: 1px solid var(--border-color);
+    background-color: var(--bg-input);
+    color: var(--text-main);
+    font-family: inherit; font-size: 14px; border-radius: 0;
+}
+
+/* TABLE */
+table { width: 100%; border-collapse: collapse; font-size: 13px; }
+
+th {
+    background-color: var(--bg-panel);
+    border-bottom: 1px solid var(--border-color);
+    border-right: 1px solid var(--border-color);
+    text-align: left; padding: 8px;
+    text-transform: uppercase;
+    color: var(--text-main);
+}
+
+td {
+    border-bottom: 1px solid var(--border-color);
+    border-right: 1px solid var(--border-color);
+    padding: 6px 8px; vertical-align: middle;
+}
+
+tr:nth-child(even) { background-color: var(--row-alt); }
+
+/* UTILS */
+.text-red { color: var(--accent-red); }
+.text-green { color: var(--accent-green); }
+.low-stock { background-color: #ffe6e6 !important; color: #cc0000; font-weight: bold; }
+body.dark-mode .low-stock { background-color: #330000 !important; color: #ff3333; }
+body.glass-mode .low-stock { background-color: rgba(255, 0, 85, 0.2) !important; color: #ff0055; }
+
+/* MODAL & SETTINGS */
+.modal-overlay {
+    display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+    background-color: rgba(0, 0, 0, 0.7); z-index: 1000;
+    justify-content: center; align-items: center;
+    backdrop-filter: blur(5px);
+}
+.modal-box {
+    background-color: var(--bg-panel);
+    border: 2px solid var(--border-color);
+    width: 400px;
+    box-shadow: 10px 10px 0px rgba(0,0,0,0.5);
+    backdrop-filter: var(--glass-blur);
+}
+.modal-header {
+    background-color: var(--bg-header); color: #fff;
+    padding: 10px; font-weight: bold;
+    border-bottom: 2px solid var(--border-color);
+    display: flex; justify-content: space-between;
+}
+.modal-content { padding: 20px; color: var(--text-main); }
+.setting-row {
+    display: flex; justify-content: space-between; align-items: center;
+    margin-bottom: 15px; padding-bottom: 10px; border-bottom: 1px solid var(--border-color);
+}
+.btn-toggle {
+    background-color: var(--bg-input); color: var(--text-main);
+    border: 1px solid var(--border-color); padding: 5px 15px; font-size: 12px; cursor: pointer;
+}
+.btn-close {
+    background-color: var(--accent-red); color: #fff;
+    border: none; padding: 5px 10px; font-weight: bold; cursor: pointer;
+}
+
+/* BADGES (Logs) */
+.badge {
+    padding: 3px 8px; border-radius: 4px; font-weight: bold;
+    color: #000 !important; text-transform: uppercase; font-size: 10px;
+    display: inline-block; min-width: 80px; text-align: center;
+    border: 1px solid rgba(0,0,0,0.2);
+}
+
+/* BUTTONS */
+.btn-preset {
+    background-color: var(--bg-panel); color: var(--text-main);
+    border: 1px solid var(--border-color); padding: 5px 10px;
+    font-size: 11px; font-weight: bold; text-transform: uppercase;
+    cursor: pointer; transition: 0.2s;
+}
+.btn-preset:hover { background-color: var(--text-main); color: var(--bg-body); }
+
+.btn-main {
+    background-color: var(--btn-bg); color: var(--btn-text);
+    border: 2px solid var(--border-color); padding: 10px;
+    font-weight: bold; text-transform: uppercase; cursor: pointer; width: 100%;
+}
+.btn-main:hover { background-color: var(--accent-green); color: #000; }
+
+.btn-action {
+    background: transparent; cursor: pointer; padding: 2px 6px;
+    font-size: 11px; text-transform: uppercase;
+}
+
+/* INDUSTRIAL CHECKBOX */
+.chk-box {
+    appearance: none; -webkit-appearance: none;
+    width: 16px; height: 16px;
+    border: 1px solid var(--text-muted); background-color: var(--bg-input);
+    cursor: pointer; display: inline-block; vertical-align: middle;
+}
+.chk-box:checked {
+    background-color: var(--accent-green); border-color: var(--accent-green);
+    box-shadow: 0 0 5px var(--accent-green);
+}
+
+/* INTEGRATED BULK ACTION BAR (The Drawer) */
+.bulk-bar {
+    position: absolute; /* Absolute locks it inside the relative container */
+    bottom: -100px;     /* Hidden below */
+    left: 0;
+    width: 100%;        /* Full width of the container */
+    height: 60px;       /* Compact */
+    
+    background-color: var(--bg-panel); /* Matches form panels */
+    border-top: 2px solid var(--accent-cyan);
+    
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 0 20px;
+    z-index: 10;
+    transition: bottom 0.3s ease-out; /* Smooth slide */
+}
+
+.bulk-bar.active {
+    bottom: 0; /* Slides up over the footer */
+}
+
+.bulk-info {
+    font-weight: bold; color: var(--text-main); font-size: 12px;
+    text-transform: uppercase; letter-spacing: 1px;
+}
+
+/* Bulk Buttons (Matches EXECUTE ENTRY style) */
+.btn-bulk {
+    background-color: var(--btn-bg);
+    color: var(--btn-text);
+    border: 1px solid var(--border-color);
+    padding: 6px 15px;
+    font-weight: bold; text-transform: uppercase; font-size: 11px;
+    cursor: pointer; margin-left: 10px;
+}
+.btn-bulk:hover {
+    background-color: var(--accent-cyan); color: #000; border-color: var(--accent-cyan);
+}
+.btn-danger {
+    border-color: var(--accent-red); color: var(--accent-red); background-color: var(--bg-input);
+}
+.btn-danger:hover {
+    background-color: var(--accent-red); color: #fff;
+}
+
+/* RESPONSIVE */
+@media (max-width: 768px) {
+    .container { width: 95%; margin: 10px auto; }
+    table { display: block; overflow-x: auto; white-space: nowrap; }
+    .header-bar { flex-direction: column; gap: 10px; text-align: center; }
+    .bulk-bar { flex-direction: column; height: auto; padding: 15px; }
+    .btn-bulk { margin: 5px 0; width: 100%; }
+}

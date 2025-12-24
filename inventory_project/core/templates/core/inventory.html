@@ -1,0 +1,261 @@
+{% load static %}
+<!DOCTYPE html>
+<html>
+<head>
+    <title>SYS_INVENTORY_V1</title>
+    <link rel="stylesheet" href="{% static 'core/style.css' %}">
+</head>
+<body>
+
+    <div class="container">
+        
+        <div class="header-bar">
+            <span>SYSTEM: INVENTORY // USER: {{ user.username|upper }}</span>
+            <div style="display: flex; align-items: center;">
+                <button onclick="openSettings()" style="background: transparent; border: 1px solid var(--text-header); color: var(--text-header); padding: 2px 8px; font-size: 10px; margin-right: 15px; cursor: pointer;">
+                    [ SYSTEM_SETTINGS ]
+                </button>
+                <a href="{% url 'dashboard' %}" style="color: #fff; font-size: 11px; margin-right: 15px;">[DASHBOARD]</a>
+                <a href="{% url 'export_inventory' %}" style="color: var(--accent-green); font-size: 11px; margin-right: 15px;">[⬇ CSV]</a>
+                <a href="{% url 'audit_logs' %}" style="color: #fff; font-size: 11px; margin-right: 15px;">[LOGS]</a>
+                <form action="{% url 'logout' %}" method="post" style="margin: 0; padding: 0;">
+                    {% csrf_token %}
+                    <button type="submit" style="background: transparent; color: #fff; border: none; font-size: 11px; text-decoration: underline; padding: 0; cursor: pointer;">[LOGOUT]</button>
+                </form>
+            </div>
+        </div>
+
+        {% if messages %}
+            {% for message in messages %}
+            <div style="padding: 10px; border-bottom: 2px solid var(--border-color); background: var(--bg-panel); color: var(--accent-green); font-weight: bold;">
+                >> SYSTEM: {{ message }}
+            </div>
+            {% endfor %}
+        {% endif %}
+
+        <div class="form-panel">
+            <form method="GET" style="display: flex; margin: 0;">
+                <label style="margin-right: 10px; padding-top: 5px;">SEARCH:</label>
+                <input type="text" name="q" value="{{ query|default:'' }}" placeholder="ENTER KEYWORD..." autocomplete="off" style="margin: 0; margin-right: 10px; width: 100%;">
+                <button type="submit" class="btn-main" style="width: auto;">FIND</button>
+                {% if query %}
+                <a href="{% url 'inventory' %}"><button type="button" style="width: auto; margin-left: 5px; background: var(--accent-red); color: #fff; border: 2px solid var(--accent-red); cursor:pointer;">X</button></a>
+                {% endif %}
+            </form>
+        </div>
+
+        <div class="form-panel" style="border-bottom: 2px solid var(--border-color);">
+            <div style="font-weight: bold; margin-bottom: 10px; font-size: 11px; color: var(--text-muted);">>> QUICK_LOADER:</div>
+            <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+                {% for item in presets %}
+                <a href="{% url 'add_preset' item.name %}">
+                    <button type="button" class="btn-preset">+ {{ item.name }}</button>
+                </a>
+                {% endfor %}
+            </div>
+        </div>
+
+        <div class="form-panel">
+            <form method="POST">
+                {% csrf_token %}
+                <div style="display: flex; gap: 15px;">
+                    <div style="flex: 2;">
+                        <label>NAME</label>
+                        <input type="text" name="name" required style="width: 100%;">
+                    </div>
+                    <div style="flex: 2;">
+                        <label>NOTES</label>
+                        <input type="text" name="description" placeholder="BATCH / DESC..." style="width: 100%;">
+                    </div>
+                    <div style="flex: 1;">
+                        <label>QTY</label>
+                        <input type="number" name="quantity" required style="width: 100%;">
+                    </div>
+                    <div style="flex: 1;">
+                        <label>COST</label>
+                        <input type="number" step="0.01" name="price" required style="width: 100%;">
+                    </div>
+                </div>
+                <button type="submit" class="btn-main" style="margin-top: 15px;">>> EXECUTE ENTRY</button>
+            </form>
+        </div>
+
+        <form id="bulkForm" action="{% url 'bulk_action' %}" method="POST">
+            {% csrf_token %}
+            <input type="hidden" name="action_type" id="bulkActionType">
+
+            <table>
+                <thead>
+                    <tr>
+                        <th style="width: 40px; text-align: center;">
+                            <input type="checkbox" onclick="toggleAll(this)" class="chk-box">
+                        </th>
+                        <th>ID</th>
+                        <th>ASSET DETAIL</th>
+                        <th>STOCK (RAPID)</th>
+                        <th>COST</th>
+                        <th>VALUE</th>
+                        <th>ACTION</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for product in products %}
+                    <tr class="{% if product.quantity < 5 %}low-stock{% endif %}">
+                        <td style="text-align: center;">
+                            <input type="checkbox" name="selected_items" value="{{ product.id }}" class="chk-box item-chk" onclick="checkSelection()">
+                        </td>
+                        <td>#{{ product.id }}</td>
+                        <td>
+                            <div style="font-weight: bold;">{{ product.name }} {% if product.quantity < 5 %}<span class="text-red" style="font-size: 10px; margin-left:5px;">[LOW]</span>{% endif %}</div>
+                            {% if product.description %}
+                            <div style="font-size: 10px; color: var(--text-muted); margin-top: 3px;">// {{ product.description }}</div>
+                            {% endif %}
+                        </td>
+                        <td>
+                            <a href="{% url 'adjust_stock' product.id 'minus' %}" class="text-red" style="font-weight: bold; font-size: 16px;">[-]</a>
+                            <span style="margin: 0 10px; font-weight: bold;">{{ product.quantity }}</span>
+                            <a href="{% url 'adjust_stock' product.id 'plus' %}" class="text-green" style="font-weight: bold; font-size: 16px;">[+]</a>
+                        </td>
+                        <td>${{ product.price }}</td>
+                        <td><strong>${{ product.total_value }}</strong></td>
+                        <td style="text-align: center;">
+                            <a href="{% url 'edit_product' product.id %}" style="margin-right: 5px;">
+                                <button type="button" class="btn-action" style="color: var(--text-main); border: 1px solid var(--border-color);">EDIT</button>
+                            </a>
+                            <form action="{% url 'delete_product' product.id %}" method="POST" style="display:inline;">
+                                {% csrf_token %}
+                                <button type="submit" class="btn-action" style="color: var(--accent-red); border: 1px solid var(--accent-red);">DEL</button>
+                            </form>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr><td colspan="7" style="text-align: center; padding: 20px;">[NO DATA]</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </form>
+
+        <div style="padding: 10px; border-top: 1px solid var(--border-color); display: flex; justify-content: space-between; align-items: center; background-color: var(--bg-panel);">
+            <div style="font-size: 11px; color: var(--text-muted); font-weight: bold;">
+                PAGE {{ products.number }} OF {{ products.paginator.num_pages }}
+            </div>
+            <div>
+                {% if products.has_previous %}
+                    <a href="?page={{ products.previous_page_number }}{% if query %}&q={{ query }}{% endif %}">
+                        <button class="btn-action" style="border: 1px solid var(--border-color);">&laquo; PREV</button>
+                    </a>
+                {% endif %}
+                
+                {% if products.has_next %}
+                    <a href="?page={{ products.next_page_number }}{% if query %}&q={{ query }}{% endif %}">
+                        <button class="btn-action" style="border: 1px solid var(--border-color);">NEXT &raquo;</button>
+                    </a>
+                {% endif %}
+            </div>
+            <div style="font-size: 11px; color: var(--text-muted);">
+                TOTAL ASSET VALUATION: <strong>${{ total_value|floatformat:2 }}</strong>
+            </div>
+        </div>
+
+        <div id="bulkBar" class="bulk-bar">
+            <div class="bulk-info">
+                <span style="color: var(--accent-cyan);">>></span> 
+                <span id="selectedCount">0</span> ASSETS SELECTED
+            </div>
+            
+            <div>
+                <button type="button" onclick="submitBulk('restock')" class="btn-bulk">
+                    [ +10 STOCK ]
+                </button>
+                <button type="button" onclick="submitBulk('delete')" class="btn-bulk btn-danger">
+                    [ TERMINATE ]
+                </button>
+            </div>
+        </div>
+
+    </div>
+
+    <div id="settingsModal" class="modal-overlay">
+        <div class="modal-box">
+            <div class="modal-header">
+                <span>>> SYSTEM_CONFIGURATION</span>
+                <button onclick="closeSettings()" class="btn-close">X</button>
+            </div>
+            <div class="modal-content">
+                <div class="setting-row">
+                    <span>INTERFACE_THEME:</span>
+                    <button onclick="cycleTheme()" id="themeBtn" class="btn-toggle">[ MODE: CHECKING... ]</button>
+                </div>
+                <div class="setting-row">
+                    <span>REPORTS:</span>
+                    <a href="{% url 'low_stock_report' %}">
+                        <button class="btn-toggle" style="border-color: var(--accent-red); color: var(--accent-red);">[ DOWNLOAD LOW STOCK ]</button>
+                    </a>
+                </div>
+                <div style="text-align: right; margin-top: 20px;">
+                    <button onclick="closeSettings()" style="width: 100%; background: var(--btn-bg); color: var(--btn-text); border: 2px solid var(--border-color); padding: 10px;">SAVE & EXIT</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function openSettings() { document.getElementById('settingsModal').style.display = 'flex'; }
+        function closeSettings() { document.getElementById('settingsModal').style.display = 'none'; }
+        
+        const themeBtn = document.getElementById('themeBtn');
+        const themes = ['light', 'dark', 'glass'];
+        let currentTheme = localStorage.getItem('theme') || 'light';
+        applyTheme(currentTheme);
+
+        function cycleTheme() {
+            let currentIndex = themes.indexOf(currentTheme);
+            let nextIndex = (currentIndex + 1) % themes.length;
+            currentTheme = themes[nextIndex];
+            applyTheme(currentTheme);
+            localStorage.setItem('theme', currentTheme);
+        }
+
+        function applyTheme(themeName) {
+            document.body.classList.remove('dark-mode', 'glass-mode');
+            if (themeName === 'dark') {
+                document.body.classList.add('dark-mode');
+                themeBtn.innerText = '[ MODE: DARK ]';
+            } else if (themeName === 'glass') {
+                document.body.classList.add('glass-mode');
+                themeBtn.innerText = '[ MODE: HOLO ]';
+            } else {
+                themeBtn.innerText = '[ MODE: LIGHT ]';
+            }
+        }
+
+        function toggleAll(source) {
+            checkboxes = document.getElementsByClassName('item-chk');
+            for(var i=0, n=checkboxes.length;i<n;i++) {
+                checkboxes[i].checked = source.checked;
+            }
+            checkSelection();
+        }
+
+        function checkSelection() {
+            const checkboxes = document.querySelectorAll('.item-chk:checked');
+            const bulkBar = document.getElementById('bulkBar');
+            document.getElementById('selectedCount').innerText = checkboxes.length;
+
+            if (checkboxes.length > 0) {
+                bulkBar.classList.add('active');
+            } else {
+                bulkBar.classList.remove('active');
+            }
+        }
+
+        function submitBulk(action) {
+            if (confirm('CONFIRM BULK ACTION: ' + action.toUpperCase() + '?')) {
+                document.getElementById('bulkActionType').value = action;
+                document.getElementById('bulkForm').submit();
+            }
+        }
+    </script>
+
+</body>
+</html>
